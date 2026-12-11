@@ -1,4 +1,4 @@
-import { ChannelType, ComponentType, IComponent, Role, ThreadMetadata, Attachment } from '../generated/discord';
+import { ChannelType, ComponentType, IComponent, Role, ThreadMetadata } from '../generated/discord';
 import * as Internal from '../generated/internal';
 import {
     CreateMessageFields,
@@ -14,6 +14,7 @@ import {
     toOpMessageFields
 } from './dapi';
 import { OpWrappers } from '../op_wrappers';
+import { Attachment } from './attachment';
 import { Member } from './member';
 import { Message } from './message';
 import { GuildChannel } from './channel';
@@ -515,7 +516,7 @@ class InteractionDataResolver {
         const roleValues: Role[] = [];
 
         if (!resolved) {
-            throw new Error("No roles resolved in data, this is a bot error you should report to the botloader team.")
+            return [];
         }
 
         for (const id of values) {
@@ -533,37 +534,37 @@ class InteractionDataResolver {
         const channelValues: InteractionChannel[] = [];
 
         if (!resolved) {
-            throw new Error("No resolved data, this is a bot error you should report to the botloader team.")
+            return [];
         }
 
         for (const id of values) {
-            const channel = resolved.channels[id]
+            const channel = resolved.channels[id];
             if (!channel) {
-                throw new Error("Failed to resolve channel: " + id)
+                throw new Error("Failed to resolve channel: " + id);
             }
-            channelValues.push(channel)
+            channelValues.push(channel);
         }
 
-        return channelValues
+        return channelValues;
     }
 
     static fromUserSelectMenu(values: string[], resolved: Internal.InteractionDataMap | null) {
         const userValues: InteractionUser[] = [];
 
         if (!resolved) {
-            throw new Error("No users resolved in data, this is a bot error you should report to the botloader team.")
+            return [];
         }
 
         for (const id of values) {
-            const user = resolved.users[id]
+            const user = resolved.users[id];
             if (!user) {
-                throw new Error("Failed to resolve user: " + id)
+                throw new Error("Failed to resolve user: " + id);
             }
 
             userValues.push({
                 user: new User(user),
                 member: resolved.members[id],
-            })
+            });
         }
 
         return userValues;
@@ -573,23 +574,23 @@ class InteractionDataResolver {
         const mentionableValues: InteractionMentionable[] = [];
         
         if (!resolved) {
-            throw new Error("No mentionables resolved in data, this is a bot error you should report to the botloader team.")
+            return [];
         }
 
         for (const id of values) {
-            const role = resolved.roles[id]
+            const role = resolved.roles[id];
             if (role) {
                 mentionableValues.push({
                     kind: "Role",
                     value: role
-                })
+                });
 
                 continue;
             }
 
-            const user = resolved.users[id]
+            const user = resolved.users[id];
             if (!user) {
-                throw new Error("Failed to resolve mentionable: " + id)
+                throw new Error("Failed to resolve mentionable: " + id);
             }
 
             mentionableValues.push({
@@ -598,7 +599,7 @@ class InteractionDataResolver {
                     user: new User(user),
                     member: resolved.members[id],
                 }
-            })
+            });
         }
 
         return mentionableValues;
@@ -607,16 +608,16 @@ class InteractionDataResolver {
     static fromAttachmentsUpload(values: string[], resolved: Internal.InteractionDataMap | null) {
         const attachmentValues: Attachment[] = [];
         if (!resolved) {
-            throw new Error("No attachments resolved in data, this is a bot error you should report to the botloader team.")
+            return [];
         }
 
         for (const id of values) {
-            const attachment = resolved.attachments[id]
+            const attachment = resolved.attachments[id];
             if (!attachment) {
-                throw new Error("Failed to resolve attachment: " + id)
+                throw new Error("Failed to resolve attachment: " + id);
             }
 
-            attachmentValues.push(attachment)
+            attachmentValues.push(new Attachment(attachment));
         }
 
         return attachmentValues;

@@ -5,9 +5,9 @@ use crate::{
     discord::{
         embed::Embed,
         invite::{InviteTargetType, InviteTargetUser},
-        message::{Attachment, MessageType, ReactionType},
+        message::{MessageType, ReactionType},
     },
-    internal::{member::Member, messages::UserMention, user::User},
+    internal::{member::Member, messages::{Attachment, UserMention}, user::User},
     util::NotBigU64,
 };
 

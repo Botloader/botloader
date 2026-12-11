@@ -8,15 +8,14 @@
  */
 export type AnyChannelType = ChannelType | number;
 
-export type Attachment = {
-  contentType: string | null;
-  filename: string;
-  height: number | null;
-  id: string;
-  proxyUrl: string;
-  size: number;
-  url: string;
-  width: number | null;
+export type AttachmentFlags = {
+  isClip?: boolean;
+  isThumbnail?: boolean;
+  isSpoiler?: boolean;
+  containsExplicitContent?: boolean;
+  isAnimated?: boolean;
+  containsGoreContent?: boolean;
+  containsSelfHarmContent?: boolean;
 };
 
 export type AuditLogExtras = { auditLogReason?: string };
@@ -190,6 +189,10 @@ export type ExplicitContentFilter =
   | "None"
   | "MembersWithoutRole"
   | "AllMembers";
+
+export type ForumLayout = "GalleryView" | "ListView" | "NotSet";
+
+export type ForumSortOrder = "CreationDate" | "LatestActivity";
 
 export type Guild = {
   id: string;

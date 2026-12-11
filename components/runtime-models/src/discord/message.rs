@@ -69,33 +69,68 @@ impl From<twilight_model::channel::message::MessageApplication> for MessageAppli
     }
 }
 
-#[derive(Clone, Debug, Serialize, TS)]
+#[derive(Clone, Debug, Serialize, Deserialize, TS)]
 #[ts(export)]
 #[serde(rename_all = "camelCase")]
-#[ts(export_to = "bindings/discord/Attachment.ts")]
-pub struct Attachment {
-    pub content_type: Option<String>,
-    pub filename: String,
-    pub height: Option<i32>,
-    pub id: String,
-    pub proxy_url: String,
-    pub size: NotBigU64,
-    pub url: String,
-    pub width: Option<i32>,
+#[ts(export_to = "bindings/discord/AttachmentFlags.ts")]
+pub struct AttachmentFlags {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub is_clip: Option<bool>, //  1 << 0	this attachment is a Clip from a stream
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub is_thumbnail: Option<bool>, //  1 << 1	this attachment is the thumbnail of a thread in a media channel, displayed in the grid but not on the message
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub is_spoiler: Option<bool>, //  1 << 3	this attachment was marked as a spoiler and is blurred until clicked
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub contains_explicit_content: Option<bool>, //  1 << 4	this attachment was flagged as explicit by Discord's content scanning
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub is_animated: Option<bool>, //  1 << 5	this attachment is an animated image
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub contains_gore_content: Option<bool>, //  1 << 6	this attachment was flagged as gore by Discord's content scanning
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub contains_self_harm_content: Option<bool>, //  1 << 7	this attachment was flagged as self-harm by Discord's content scanning
 }
 
-impl From<twilight_model::channel::Attachment> for Attachment {
-    fn from(v: twilight_model::channel::Attachment) -> Self {
+
+impl From<twilight_model::channel::AttachmentFlags> for AttachmentFlags {
+    fn from(v: twilight_model::channel::AttachmentFlags) -> Self {
+        use twilight_model::channel::AttachmentFlags as TwilightAttachmentFlags;
+
         Self {
-            content_type: v.content_type,
-            filename: v.filename,
-            height: v.height.map(|v| v as i32),
-            id: v.id.to_string(),
-            proxy_url: v.proxy_url,
-            size: NotBigU64(v.size),
-            url: v.url,
-            width: v.width.map(|v| v as i32),
+            is_clip: Some(v.contains(TwilightAttachmentFlags::IS_CLIP)),
+            is_thumbnail: Some(v.contains(TwilightAttachmentFlags::IS_THUMBNAIL)),
+            is_spoiler: Some(v.contains(TwilightAttachmentFlags::IS_SPOILER)),
+            is_animated: Some(v.contains(TwilightAttachmentFlags::IS_ANIMATED)),
+            contains_explicit_content: Some(v.contains(TwilightAttachmentFlags::CONTAINS_EXPLICIT_CONTENT)),
+            contains_gore_content: Some(v.contains(TwilightAttachmentFlags::CONTAINS_GORE_CONTENT)),
+            contains_self_harm_content: Some(v.contains(TwilightAttachmentFlags::CONTAINS_SELF_HARM_CONTENT)),
         }
+    }
+}
+
+impl From<AttachmentFlags> for twilight_model::channel::AttachmentFlags {
+    fn from(v: AttachmentFlags) -> Self {
+        let mut out = Self::empty();
+        if matches!(v.is_clip, Some(true)) {
+            out |= Self::IS_CLIP;
+        }
+        if matches!(v.is_thumbnail, Some(true)) {
+            out |= Self::IS_THUMBNAIL;
+        }
+        if matches!(v.is_spoiler, Some(true)) {
+            out |= Self::IS_SPOILER;
+        }
+        if matches!(v.is_animated, Some(true)) {
+            out |= Self::IS_ANIMATED;
+        }
+
+        out
     }
 }
 

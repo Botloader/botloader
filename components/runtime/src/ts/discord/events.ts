@@ -1,8 +1,8 @@
+import { Attachment } from "./attachment";
 import { Member } from "./member";
 import { User, UserMention } from "./user";
 
 import type { ReactionType } from "../generated/discord";
-import type { Attachment } from "../generated/discord";
 import type { Embed } from "../generated/discord";
 import type { MessageType } from "../generated/discord";
 
@@ -66,7 +66,7 @@ export class EventMessageUpdate {
      * @internal 
      */
     constructor(json: IEventMessageUpdate) {
-        this.attachments = json.attachments;
+        this.attachments = json.attachments?.map(v => new Attachment(v));
         this.author = json.author ? new User(json.author) : undefined;
         this.channelId = json.channelId;
         this.content = json.content;
