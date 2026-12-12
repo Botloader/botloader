@@ -7,13 +7,13 @@ import {
     IModalFields,
     MessageFlags,
     AutocompleteInteraction,
-    Attachment,
     InteractionChannel,
     InteractionUser,
     InteractionMentionable,
     PermissionResolvable,
     Permissions
 } from "./discord/index";
+import { Attachment } from "./discord/attachment";
 import { User } from "./discord/user";
 import { Member } from "./discord/member";
 import { OpWrappers } from "./op_wrappers";
@@ -269,11 +269,11 @@ export namespace Commands {
                     return channel;
 
                 case "attachment":
-                    const attachment: Attachment = map.attachments[opt.value];
+                    const attachment: Internal.IAttachment = map.attachments[opt.value];
                     if (attachment === undefined) {
                         throw new Error("interaction attachment not found in data map");
                     }
-                    return attachment;
+                    return new Attachment(attachment);
 
                 default:
                     return opt.value;

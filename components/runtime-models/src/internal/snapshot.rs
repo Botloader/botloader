@@ -4,11 +4,13 @@ use crate::
 		component::{convert_components_lossy, Component},
 		embed::Embed,
 		message::{
-			Attachment, MessageFlags, MessageType,
+			MessageFlags, MessageType,
 		},
 	},
 	internal::{
-		messages::UserMention,
+		messages::{
+			Attachment, UserMention,
+		},
 	},
 	util::NotBigU64
 };

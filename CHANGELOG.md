@@ -32,6 +32,36 @@ using a `YEAR.MAJOR.MINOR` version scheme (e.g. `2026.5.1`):
 
 ## [Unreleased]
 
+## [2026.1.3] - 2026-12-13
+
+### Added:
+
+- `flags` on all channels (`ChannelFlags`) can now be set.
+- Forum/Media channels are now `ForumChannel`s and are inherited from `TextChannel`s.
+  Forums support extra fields: `availableTags`, `defaultForumLayout`,
+  `defaultReactionEmoji`, `defaultSortOrder`, and `defaultThreadRateLimitPerUser`.
+- Forum/Media tags can now be created, and updated on those channels.
+- Role icons can be set, and cleared through the use of an `icon` property when creating and
+  editing roles.
+- Unicode emoji can now be cleared by setting `unicodeEmoji` to `null` when editing
+  the role (`editRole`).
+- Message attachments (`Attachment`) are implemented as a class. They also include flags, and
+  helper functions to retrieve the flags.
+- Webhooks can create threads within forums, and can create messages within threads.
+
+### Changed
+- `createForumThread()` returns a `PublicThread` keeping in line with Discord's API,
+  rather than returning a base `Thread`.
+- `Webhook.execute()` accepts a full `CreateWebhookMessageFields` instead of
+  `CreateMessageFields`. This allows a thread name/thread ID to be provided for the
+  webhook to execute within.
+
+### Fixed
+
+- Scripts could error out if a select menu/attachment within a modal was optional and no
+  options/attachments were provides. The resolved data within a modal submit interaction
+  payload from Discord is optional, which lead to the issue.
+
 ## [2026.1.2] - 2026-11-16
 
 ### Added

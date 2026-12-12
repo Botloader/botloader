@@ -1,7 +1,7 @@
 import { ExractClassProperties } from "../core_util";
 import { User, UserFields } from "./user";
 import type * as Internal from "../generated/internal"
-import { EditWebhookFields, deleteWebhook, editWebhook, editWebhookWithToken, executeWebhook, getCurrentGuildId, type CreateMessageFields } from "./dapi";
+import { EditWebhookFields, deleteWebhook, editWebhook, editWebhookWithToken, executeWebhook, getCurrentGuildId, type CreateWebhookMessageFields } from "./dapi";
 
 export type WebhookFields = ExractClassProperties<Omit<Webhook, "user">> & { user: UserFields | null }
 
@@ -73,7 +73,7 @@ export class Webhook {
         }
     }
 
-    execute(fields: CreateMessageFields) {
+    execute(fields: CreateWebhookMessageFields) {
         if (!this.token) {
             throw new Error("Webhook token is null")
         }

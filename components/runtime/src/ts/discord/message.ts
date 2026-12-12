@@ -1,9 +1,9 @@
+import { Attachment } from "./attachment";
 import { User, UserMention } from "./user";
 import { InteractionMetadata } from "./interaction";
 import { MessageSnapshot } from "./snapshot";
 import { CreateMessageFields, ICreateThreadFromMessage, createMessage, createPin, createThreadFromMessage, deleteMessage, deletePin, editMessage, getCurrentGuildId } from "./dapi";
 
-import type { Attachment } from "../generated/discord";
 import type { ChannelMention } from "../generated/discord";
 import type { IComponent } from "../generated/discord";
 import type { Embed } from "../generated/discord";
@@ -101,7 +101,7 @@ export class Message {
     constructor(json: IMessage) {
         this.activity = json.activity;
         this.application = json.application;
-        this.attachments = json.attachments;
+        this.attachments = json.attachments.map(v => new Attachment(v));
         this.author = new User(json.author);
         this.channelId = json.channelId;
         this.components = json.components;

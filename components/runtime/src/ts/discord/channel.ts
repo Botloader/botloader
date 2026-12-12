@@ -5,6 +5,8 @@ import type { ThreadMetadata } from "../generated/discord";
 import type { VideoQualityMode } from "../generated/discord";
 import type { ChannelType } from "../generated/discord";
 import type { ChannelFlags } from "../generated/discord";
+import type { ForumLayout } from "../generated/discord";
+import type { ForumSortOrder } from "../generated/discord";
 
 import type { InternalGuildChannel } from "../generated/internal";
 import type { IPrivateThread } from "../generated/internal";
@@ -16,6 +18,8 @@ import type { ITextChannel } from "../generated/internal";
 import type { IVoiceChannel } from "../generated/internal";
 import type { IUnknownChannel } from "../generated/internal";
 import type { ISelfThreadMember } from "../generated/internal";
+import type { IDefaultReaction } from "../generated/internal";
+import type { IForumTag } from "../generated/internal";
 import { ICreateForumThread, ICreateStandaloneThread, ICreateThreadFromMessage, IEditThread, addThreadMember, createForumThread, createStandaloneThread, createThreadFromMessage, createTypingTrigger, editChannel, editThread, getPins, removeThreadMember } from "./dapi";
 
 /**
@@ -53,8 +57,10 @@ export type GuildChannel =
 export function guildChannelFromInternal(json: InternalGuildChannel): GuildChannel {
     if (json.kind === "Voice" || json.kind === "StageVoice") {
         return new VoiceChannel(json);
-    } else if (json.kind === "Text" || json.kind === "News" || json.kind === "Forum" || json.kind === "Media" || json.kind === "GuildDirectory") {
+    } else if (json.kind === "Text" || json.kind === "News" || json.kind === "GuildDirectory") {
         return new TextChannel(json);
+    } else if (json.kind === "Forum" || json.kind === "Media") {
+        return new ForumChannel(json);
     } else if (json.kind === "Category") {
         return new CategoryChannel(json);
     } else if (json.kind === "NewsThread") {
@@ -150,6 +156,10 @@ export abstract class BaseChannel {
         return this instanceof TextChannel;
     }
 
+    isForumChannel(): this is ForumChannel {
+        return this instanceof ForumChannel;
+    }
+
     isVoiceChannel(): this is VoiceChannel {
         return this instanceof VoiceChannel;
     }
@@ -164,6 +174,15 @@ export abstract class BaseChannel {
 
     createTypingTrigger() {
         return createTypingTrigger(this.id);
+    }
+
+    /**
+     * Update the channel flags and preserve the existing flags as they already are.
+     * 
+     * @param updatedFlags Updated flags
+     */
+    updateFlags(updatedFlags: ChannelFlags) {
+        return editChannel(this.id, {flags: {...this.flags, ...updatedFlags}});
     }
 }
 
@@ -259,6 +278,56 @@ export class TextChannel extends BaseChannel {
     }
 }
 
+export class ForumChannel extends TextChannel {
+    kind: "Forum" | "Media";
+    availableTags: ForumTag[];
+    defaultForumLayout: ForumLayout | null;
+    defaultReactionEmoji: DefaultReaction | null;
+    defaultSortOrder: ForumSortOrder | null;
+    defaultThreadRateLimitPerUser: number | null;
+
+    /**
+     * @internal
+     */
+    constructor(json: ITextChannel) {
+        super(json);
+
+        this.kind = json.kind as "Forum" | "Media";
+        this.availableTags = json.availableTags?.map((tag) => ForumTag.fromInternal(tag)) ?? [];
+        this.defaultForumLayout = json.defaultForumLayout;
+        this.defaultReactionEmoji = json.defaultReactionEmoji ?
+                                        DefaultReaction.fromInternal(json.defaultReactionEmoji) :
+                                        null;
+        this.defaultSortOrder = json.defaultSortOrder;
+        this.defaultThreadRateLimitPerUser = json.defaultThreadRateLimitPerUser;
+    }
+
+    createTag(tag: ForumTag) {
+        return editChannel(this.id, {availableTags: [...this.availableTags, tag]}) as Promise<ForumChannel>;
+    }
+
+    async createAndRetrieveTag(tag: ForumTag) {
+        const tagIndex = this.availableTags.length;
+        const channel = await this.createTag(tag);
+        // Is this even needed?
+        if (channel.availableTags.length <= tagIndex) {
+            throw new Error(`Failed to create a new tag in forum: ${this.id}`)
+        }
+
+        return channel.availableTags[tagIndex];
+    }
+
+    async deleteTag(tagId: string) {
+        // Find the tag
+        const tagIndex = this.availableTags.findIndex(t => t.id === tagId)
+        if (tagIndex === -1) {
+            return this;
+        }
+
+        return editChannel(this.id, {availableTags: this.availableTags.toSpliced(tagIndex, 1)}) as Promise<ForumChannel>;
+    }
+}
+
 export type AutoArchiveMinutes = 60 | 1440 | 4320 | 10080
 
 export abstract class Thread extends BaseChannel {
@@ -343,12 +412,26 @@ export class PrivateThread extends Thread {
 
 export class PublicThread extends Thread {
     kind: "PublicThread" = "PublicThread";
+    appliedTags: string[];
 
     /**
      * @internal
      */
     constructor(json: IPublicThread) {
         super(json);
+        this.appliedTags = json.appliedTags;
+    }
+
+    pin() {
+        return this.edit({
+            flags: { ...this.flags, pinned: true }
+        }) as Promise<PublicThread>;
+    }
+
+    unpin() {
+        return this.edit({
+            flags: { ...this.flags, pinned: false }
+        }) as Promise<PublicThread>;
     }
 }
 
@@ -385,6 +468,70 @@ export class VoiceChannel extends BaseChannel {
         this.rtcRegion = json.rtcRegion;
         this.userLimit = json.userLimit;
         this.videoQualityMode = json.videoQualityMode;
+    }
+}
+
+export class DefaultReaction implements IDefaultReaction
+{
+    emojiId: string | null = null;
+    emojiName: string | null = null;
+
+    /**
+     * @internal
+     */
+    static fromInternal(data: IDefaultReaction) {
+        const defaultReaction = new DefaultReaction();
+        defaultReaction.emojiId = data.emojiId;
+        defaultReaction.emojiName = data.emojiName;
+        return defaultReaction;
+    }
+
+    setEmojiId(emojiId: string | null) {
+        this.emojiId = emojiId;
+        this.emojiName = null;
+        return this;
+    }
+
+    setEmojiName(emojiName: string | null) {
+        this.emojiName = emojiName;
+        this.emojiId = null;
+        return this;
+    }
+}
+
+export class ForumTag implements IForumTag {
+    id: string;
+    name: string;
+    moderated: boolean;
+    emojiId: string | null = null;
+    emojiName: string | null = null;
+
+    constructor(id: string | null, name: string, moderated: boolean) {
+        this.id = id ?? "0";
+        this.name = name;
+        this.moderated = moderated;
+    }
+    
+    /**
+     * @internal
+     */
+    static fromInternal(data: IForumTag) {
+        const tag = new ForumTag(data.id, data.name, data.moderated);
+        tag.emojiId = data.emojiId;
+        tag.emojiName = data.emojiName;
+        return tag;
+    }
+
+    setEmojiId(emojiId: string | null) {
+        this.emojiId = emojiId;
+        this.emojiName = null;
+        return this;
+    }
+
+    setEmojiName(emojiName: string | null) {
+        this.emojiName = emojiName;
+        this.emojiId = null;
+        return this;
     }
 }
 
