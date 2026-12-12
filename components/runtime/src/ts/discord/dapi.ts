@@ -3,7 +3,7 @@ import { Guild, Role, Embed, IComponent, AuditLogExtras, SendEmoji, IPermissionO
 import * as Internal from '../generated/internal';
 import { Image } from '../image';
 import { OpWrappers } from '../op_wrappers';
-import { GuildChannel, Thread, ThreadMember, guildChannelFromInternal, threadChannelFromInternal } from './channel';
+import { GuildChannel, Thread, PublicThread, ThreadMember, guildChannelFromInternal, threadChannelFromInternal } from './channel';
 import type { AutoArchiveMinutes, DefaultReaction, ForumTag } from './channel';
 import { CustomEmoji } from './emoji';
 import { VoiceState } from './events';
@@ -155,6 +155,16 @@ export interface CreateWebhookMessageFields extends CreateMessageFields {
      * Override the default avatar of the webhook
      */
     avatar_url?: string,
+
+    /**
+     * name of thread to create
+     */
+    threadName?: string,
+
+    /**
+     * Send a message to the specified thread within a webhook’s channel
+     */
+    threadId?: string,
 }
 
 export interface InteractionCreateMessageFields extends BaseCreateMessageFields {
@@ -1031,7 +1041,7 @@ export interface ICreateForumThread {
     message: CreateMessageFields;
 }
 
-export async function createForumThread(create: ICreateForumThread): Promise<{ thread: Thread; message: Message; }> {
+export async function createForumThread(create: ICreateForumThread): Promise<{ thread: PublicThread; message: Message; }> {
     const opArg = {
         ...create,
         message: toOpMessageFields(create.message),
@@ -1043,7 +1053,7 @@ export async function createForumThread(create: ICreateForumThread): Promise<{ t
     })
 
     return {
-        thread: threadChannelFromInternal(thread.channel),
+        thread: threadChannelFromInternal(thread.channel) as PublicThread,
         message: new Message(thread.message)
     }
 }
@@ -1364,6 +1374,8 @@ export async function executeWebhook(id: string, token: string, fields: CreateWe
             token: token,
             avatar_url: fields.avatar_url ?? null,
             username: fields.username ?? null,
+            thread_id: fields.threadId ?? null,
+            thread_name: fields.threadName ?? null,
             fields: toOpMessageFields(fields),
         }
     })

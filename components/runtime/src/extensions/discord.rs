@@ -1591,6 +1591,15 @@ impl EasyOpsHandlerASync for EasyOpsHandler {
                 mc = mc.username(username)
             }
 
+            if let Some(thread_id) = &arg.thread_id {
+                let parsed_thread_id = parse_discord_id(thread_id)?;
+                mc = mc.thread_id(parsed_thread_id);
+            }
+            
+            if let Some(thread_name) = &arg.thread_name {
+                mc = mc.thread_name(thread_name);
+            }
+
             Ok(mc.wait().await?.model().await?)
         })
         .await?;

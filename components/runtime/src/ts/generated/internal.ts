@@ -936,6 +936,8 @@ export type OpExecuteWebhook = {
   token: string;
   avatar_url: string | null;
   username: string | null;
+  thread_id: string | null;
+  thread_name: string | null;
   fields: OpCreateMessageFields;
 };
 

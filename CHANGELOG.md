@@ -32,7 +32,7 @@ using a `YEAR.MAJOR.MINOR` version scheme (e.g. `2026.5.1`):
 
 ## [Unreleased]
 
-## [2026.1.3] - 2026-12-04
+## [2026.1.3] - 2026-12-13
 
 ### Added:
 
@@ -47,6 +47,14 @@ using a `YEAR.MAJOR.MINOR` version scheme (e.g. `2026.5.1`):
   the role (`editRole`).
 - Message attachments (`Attachment`) are implemented as a class. They also include flags, and
   helper functions to retrieve the flags.
+- Webhooks can create threads within forums, and can create messages within threads.
+
+### Changed
+- `createForumThread()` returns a `PublicThread` keeping in line with Discord's API,
+  rather than returning a base `Thread`.
+- `Webhook.execute()` accepts a full `CreateWebhookMessageFields` instead of
+  `CreateMessageFields`. This allows a thread name/thread ID to be provided for the
+  webhook to execute within.
 
 ### Fixed
 
