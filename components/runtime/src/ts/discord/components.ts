@@ -13,6 +13,7 @@ import {
     ISection,
     ITextDisplay,
     IThumbnail,
+    ThumbnailSize,
     IMediaGallery,
     IFile,
     ISeparator,
@@ -457,6 +458,7 @@ export class Thumbnail extends BaseComponent implements IThumbnail {
     media: UnfurledMediaItem;
     description?: string;
     spoiler?: boolean;
+    size?: ThumbnailSize;
 
     constructor(media: UnfurledMediaItem) {
         super("Thumbnail");
@@ -466,6 +468,11 @@ export class Thumbnail extends BaseComponent implements IThumbnail {
 
     setDescription(description: string) {
         this.description = description;
+        return this;
+    }
+
+    setSize(size: ThumbnailSize) {
+        this.size = size;
         return this;
     }
 
