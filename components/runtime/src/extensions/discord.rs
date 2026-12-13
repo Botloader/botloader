@@ -782,6 +782,7 @@ impl EasyOpsHandlerASync for EasyOpsHandler {
     ) -> Result<ForumThreadResponse, anyhow::Error> {
         let rt_ctx = get_rt_ctx(&self.state);
         let channel = parse_get_guild_channel(&self.state, &rt_ctx, &arg.channel_id).await?;
+        let attachments = convert_attachments(arg.message.attachments.unwrap_or_default())?;
 
         let res = discord_request_with_extra_error(&self.state, async move {
             let mut req = rt_ctx
@@ -824,6 +825,10 @@ impl EasyOpsHandlerASync for EasyOpsHandler {
                 req = req.embeds(&embeds);
             }
 
+            if let Some(flags) = &arg.message.flags {
+                req = req.flags(flags.clone().into());
+            }
+
             let components = arg
                 .message
                 .components
@@ -843,6 +848,10 @@ impl EasyOpsHandlerASync for EasyOpsHandler {
             let mentions = arg.message.allowed_mentions.map(Into::into);
             if mentions.is_some() {
                 req = req.allowed_mentions(mentions.as_ref());
+            }
+            
+            if attachments.len() > 0 {
+                req = req.attachments(&attachments);
             }
 
             Ok(req.await)

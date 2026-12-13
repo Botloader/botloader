@@ -48,6 +48,7 @@ using a `YEAR.MAJOR.MINOR` version scheme (e.g. `2026.5.1`):
 - Message attachments (`Attachment`) are implemented as a class. They also include flags, and
   helper functions to retrieve the flags.
 - Webhooks can create threads within forums, and can create messages within threads.
+- Forum threads created by `createForumThread` respect flags and attachments.
 
 ### Changed
 - `createForumThread()` returns a `PublicThread` keeping in line with Discord's API,
