@@ -32,6 +32,22 @@ using a `YEAR.MAJOR.MINOR` version scheme (e.g. `2026.5.1`):
 
 ## [Unreleased]
 
+## [2026.1.3] - 2026-12-14
+
+### Added:
+
+- Added Discord's radio group, overflow menu, collapsible, and color picker V2 components.
+
+### Changed
+
+- Updated twilight to latest main branch.
+- `Label` and `Section` components use a narrower type for their internal components
+  instead of using `AnyComponent`
+
+### Fixed
+
+- 
+
 ## [2026.1.2] - 2026-11-16
 
 ### Added

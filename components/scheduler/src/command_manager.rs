@@ -254,7 +254,6 @@ pub fn to_twilight_commands(
             id: None,
             kind: cmd.kind.into(),
             version: Id::new(1),
-            dm_permission: None,
             default_member_permissions: cmd
                 .default_member_permissions
                 .as_ref()
@@ -264,6 +263,7 @@ pub fn to_twilight_commands(
             nsfw: None,
             contexts: None,
             integration_types: None,
+            handler: None,
         })
         .collect::<Vec<_>>();
 
@@ -358,12 +358,12 @@ fn make_unknown_group(guild_id: Id<GuildMarker>, name: String) -> TwilightComman
         name,
         version: Id::new(1),
         default_member_permissions: None,
-        dm_permission: None,
         description_localizations: Default::default(),
         name_localizations: Default::default(),
         nsfw: None,
         contexts: None,
         integration_types: None,
+        handler: None,
     }
 }
 
@@ -407,12 +407,12 @@ pub fn group_to_twilight_command(
             .default_member_permissions
             .as_ref()
             .map(|perms| Permissions::from_bits_truncate(perms.parse().unwrap_or(0))),
-        dm_permission: None,
         description_localizations: Default::default(),
         name_localizations: Default::default(),
         nsfw: None,
         contexts: None,
         integration_types: None,
+        handler: None,
     }
 }
 

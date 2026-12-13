@@ -437,6 +437,8 @@ pub enum ModalInteractionComponent {
     FileUpload(ModalInteractionFileUpload),
     Checkbox(ModalInteractionCheckbox),
     CheckboxGroup(ModalInteractionCheckboxGroup),
+    RadioGroup(ModalInteractionRadioGroup),
+    ColorPicker(ModalInteractionColorPicker),
 }
 
 use twilight_model::application::interaction::modal::ModalInteractionComponent as TwilightModalInteractionComponent;
@@ -476,6 +478,8 @@ impl TryFrom<TwilightModalInteractionComponent> for ModalInteractionComponent {
             TwilightModalInteractionComponent::FileUpload(inner) => Self::FileUpload(inner.try_into()?),
             TwilightModalInteractionComponent::Checkbox(inner) => Self::Checkbox(inner.try_into()?),
             TwilightModalInteractionComponent::CheckboxGroup(inner) => Self::CheckboxGroup(inner.try_into()?),
+            TwilightModalInteractionComponent::RadioGroup(inner) => Self::RadioGroup(inner.try_into()?),
+            TwilightModalInteractionComponent::ColorPicker(inner) => Self::ColorPicker(inner.try_into()?),
             TwilightModalInteractionComponent::Unknown(inner) => {
                 return Err(UnsupportedComponent(format!("modal component type {inner}")).into())
             }
@@ -500,6 +504,8 @@ impl TryFrom<ModalInteractionComponent> for TwilightModalInteractionComponent {
             ModalInteractionComponent::FileUpload(inner) => Self::FileUpload(inner.try_into()?),
             ModalInteractionComponent::Checkbox(inner) => Self::Checkbox(inner.try_into()?),
             ModalInteractionComponent::CheckboxGroup(inner) => Self::CheckboxGroup(inner.try_into()?),
+            ModalInteractionComponent::RadioGroup(inner) => Self::RadioGroup(inner.try_into()?),
+            ModalInteractionComponent::ColorPicker(inner) => Self::ColorPicker(inner.try_into()?),
         })
     }
 }
@@ -855,7 +861,7 @@ impl From<ModalInteractionFileUpload> for TwilightModalInteractionFileUpload {
 #[ts(
     export,
     export_to = "bindings/internal/IModalInteractionCheckbox.ts",
-    rename = "ModalInteractionCheckbox"
+    rename = "IModalInteractionCheckbox"
 )]
 #[serde(rename_all = "camelCase")]
 pub struct ModalInteractionCheckbox {
@@ -889,7 +895,7 @@ impl From<ModalInteractionCheckbox> for TwilightModalInteractionCheckbox {
 #[ts(
     export,
     export_to = "bindings/internal/IModalInteractionCheckboxGroup.ts",
-    rename = "ModalInteractionCheckboxGroup"
+    rename = "IModalInteractionCheckboxGroup"
 )]
 #[serde(rename_all = "camelCase")]
 pub struct ModalInteractionCheckboxGroup {
@@ -923,6 +929,74 @@ impl From<ModalInteractionCheckboxGroup> for TwilightModalInteractionCheckboxGro
                 .into_iter()
                 .map(Into::into)
                 .collect(),
+        }
+    }
+}
+
+#[derive(Clone, Debug, Serialize, TS)]
+#[ts(
+    export,
+    export_to = "bindings/internal/IModalInteractionRadioGroup.ts",
+    rename = "IModalInteractionRadioGroup"
+)]
+#[serde(rename_all = "camelCase")]
+pub struct ModalInteractionRadioGroup {
+    pub id: i32,
+    pub custom_id: String,
+    pub value: String,
+}
+
+use twilight_model::application::interaction::modal::ModalInteractionRadioGroup as TwilightModalInteractionRadioGroup;
+impl From<TwilightModalInteractionRadioGroup> for ModalInteractionRadioGroup {
+    fn from(v: TwilightModalInteractionRadioGroup) -> Self {
+        Self {
+            id: v.id,
+            custom_id: v.custom_id,
+            value: v.value,
+        }
+    }
+}
+
+impl From<ModalInteractionRadioGroup> for TwilightModalInteractionRadioGroup {
+    fn from(v: ModalInteractionRadioGroup) -> Self {
+        Self {
+            id: v.id,
+            custom_id: v.custom_id,
+            value: v.value,
+        }
+    }
+}
+
+#[derive(Clone, Debug, Serialize, TS)]
+#[ts(
+    export,
+    export_to = "bindings/internal/IModalInteractionColorPicker.ts",
+    rename = "IModalInteractionColorPicker"
+)]
+#[serde(rename_all = "camelCase")]
+pub struct ModalInteractionColorPicker {
+    pub id: i32,
+    pub custom_id: String,
+    pub value: Option<u32>,
+}
+
+use twilight_model::application::interaction::modal::ModalInteractionColorPicker as TwilightModalInteractionColorPicker;
+impl From<TwilightModalInteractionColorPicker> for ModalInteractionColorPicker {
+    fn from(v: TwilightModalInteractionColorPicker) -> Self {
+        Self {
+            id: v.id,
+            custom_id: v.custom_id,
+            value: v.value,
+        }
+    }
+}
+
+impl From<ModalInteractionColorPicker> for TwilightModalInteractionColorPicker {
+    fn from(v: ModalInteractionColorPicker) -> Self {
+        Self {
+            id: v.id,
+            custom_id: v.custom_id,
+            value: v.value,
         }
     }
 }
