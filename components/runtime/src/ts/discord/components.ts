@@ -705,8 +705,6 @@ export class RadioGroup extends BaseComponent implements IRadioGroup {
     kind: "RadioGroup" = "RadioGroup";
 
     customId: string;
-    maxValues?: number;
-    minValues?: number;
     required?: boolean;
     options: RadioGroupOption[];
 
@@ -715,16 +713,6 @@ export class RadioGroup extends BaseComponent implements IRadioGroup {
 
         this.customId = encodeInteractionCustomId(name, data ?? null);
         this.options = options;
-    }
-
-    setMinValues(minValues: number) {
-        this.minValues = minValues;
-        return this;
-    }
-
-    setMaxValues(maxValues: number) {
-        this.maxValues = maxValues;
-        return this;
     }
 
     setRequired(required: boolean) {
@@ -798,6 +786,11 @@ export abstract class MenuActionItem extends BaseComponent implements IMenuActio
         this.style = style;
     }
 
+    setDescription(description: string) {
+        this.description = description;
+        return this;
+    }
+
     setDisabled(disabled: boolean) {
         this.disabled = disabled;
         return this;
@@ -821,6 +814,7 @@ export abstract class MenuActionItem extends BaseComponent implements IMenuActio
 export class UrlMenuActionItem extends MenuActionItem implements IMenuActionItem {
     constructor(label: string, url: string) {
         super(label, "Link");
+        this.url = url;
     }
 }
 
