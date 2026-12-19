@@ -819,8 +819,10 @@ export class UrlMenuActionItem extends MenuActionItem implements IMenuActionItem
 }
 
 export class CustomMenuActionItem extends MenuActionItem implements IMenuActionItem {
-    constructor(label: string) {
+    constructor(label: string, name: string, data?: any) {
         super(label, "Default");
+
+        this.customId = encodeInteractionCustomId(name, data ?? null);
     }
 
     setStyle(style: MenuActionItemStyle) {

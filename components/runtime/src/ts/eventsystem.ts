@@ -38,6 +38,7 @@ import * as Internal from './generated/internal';
 export namespace EventSystem {
 
     const buttonComponentListeners: { name: string, cb: (data: ComponentInteraction, extra: any) => any }[] = [];
+    const menuActionItemComponentListeners: { name: string, cb: (data: ComponentInteraction, extra: any) => any }[] = [];
     const selectMenuListeners: { name: string, cb: (data: SelectMenuInteraction, extra: any) => any }[] = [];
     const userSelectMenuListeners: { name: string, cb: (data: UserSelectMenuInteraction, extra: any) => any }[] = [];
     const channelSelectMenuListeners: { name: string, cb: (data: ChannelSelectMenuInteraction, extra: any) => any }[] = [];
@@ -205,6 +206,13 @@ export namespace EventSystem {
     /**
      * @internal
      */
+    export function onInteractionMenuActionItem<T>(name: string, cb: (interaction: ComponentInteraction, extraData: T) => any) {
+        menuActionItemComponentListeners.push({name: name, cb: cb })
+    }
+
+    /**
+     * @internal
+     */
     export function onInteractionSelectMenu<T>(name: string, cb: (interaction: SelectMenuInteraction, extraData: T) => any) {
         selectMenuListeners.push({ name: name, cb: cb })
     }
@@ -253,6 +261,14 @@ export namespace EventSystem {
 
         if (interaction.componentType === "Button") {
             let listener = buttonComponentListeners.find((elem) => elem.name === name);
+            if (listener) {
+                let convInteraction = new ComponentInteraction(interaction);
+                handleInteractionCallback(convInteraction, async () => {
+                    await listener!.cb(convInteraction, extras);
+                })
+            }
+        } else if (interaction.componentType === "MenuActionItem") {
+            let listener = menuActionItemComponentListeners.find((elem) => elem.name === name);
             if (listener) {
                 let convInteraction = new ComponentInteraction(interaction);
                 handleInteractionCallback(convInteraction, async () => {
