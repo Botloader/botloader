@@ -344,6 +344,16 @@ export class ModalSubmitInteraction extends Interaction {
                 this.values[parsed.name] = parsed;
                 break;
             }
+            case 'RadioGroup': {
+                const parsed = new ModalSubmitInteractionValueRadioGroup(elem);
+                this.values[parsed.name] = parsed;
+                break;
+            }
+            case 'ColorPicker': {
+                const parsed = new ModalSubmitInteractionValueColorPicker(elem);
+                this.values[parsed.name] = parsed;
+                break;
+            }
         }
     }
 
@@ -426,6 +436,22 @@ export class ModalSubmitInteraction extends Interaction {
      */
     getFileUploadValue(name: string): ModalSubmitInteractionValueFileUpload | null {
         return this.getComponentValue(name, "FileUpload");
+    }
+    
+    /**
+     * Gets a radio group value 
+     * @returns The component value if the component both exists and is a radio group, null otherwise
+     */
+    getRadioGroupValue(name: string): ModalSubmitInteractionValueRadioGroup | null {
+        return this.getComponentValue(name, "RadioGroup");
+    }
+    
+    /**
+     * Gets a color picker value 
+     * @returns The component value if the component both exists and is a color picker, null otherwise
+     */
+    getColorPickerValue(name: string): ModalSubmitInteractionValueColorPicker | null {
+        return this.getComponentValue(name, "ColorPicker");
     }
 
     /**
@@ -632,7 +658,9 @@ export interface ModalSubmitInteractionValues {
                   | ModalSubmitInteractionValueMentionableSelectMenu
                   | ModalSubmitInteractionValueCheckbox
                   | ModalSubmitInteractionValueCheckboxGroup
-                  | ModalSubmitInteractionValueFileUpload;
+                  | ModalSubmitInteractionValueFileUpload
+                  | ModalSubmitInteractionValueRadioGroup
+                  | ModalSubmitInteractionValueColorPicker;
 }
 
 class ModalSubmitInteractionValueBase {
@@ -750,6 +778,42 @@ export class ModalSubmitInteractionValueFileUpload extends ModalSubmitInteractio
         super(from);
         
         this.values = InteractionDataResolver.fromAttachmentsUpload(from.values, resolved);
+    }
+}
+
+export class ModalSubmitInteractionValueRadioGroup extends ModalSubmitInteractionValueBase {
+    kind: "RadioGroup" = "RadioGroup";
+
+    value: string;
+
+    constructor(from: Extract<Internal.ModalInteractionComponent, {kind: "RadioGroup"}>) {
+        super(from);
+
+        this.value = from.value;
+    }
+}
+
+export class ModalSubmitInteractionValueColorPicker extends ModalSubmitInteractionValueBase {
+    kind: "ColorPicker" = "ColorPicker";
+
+    value: number | null;
+
+    constructor(from: Extract<Internal.ModalInteractionComponent, {kind: "ColorPicker"}>) {
+        super(from);
+
+        this.value = from.value;
+    }
+
+    get red() {
+        return (this.value === null) ? 0 : (this.value & 0xFF0000) >> 16;
+    }
+
+    get green() {
+        return (this.value === null) ? 0 : (this.value & 0x00FF00) >> 8;
+    }
+
+    get blue() {
+        return (this.value === null) ? 0 : this.value & 0x0000FF;
     }
 }
 

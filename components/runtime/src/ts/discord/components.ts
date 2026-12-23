@@ -1,4 +1,4 @@
-import type { ButtonStyle } from '../generated/discord';
+import type { ButtonStyle, MenuActionItemStyle } from '../generated/discord';
 import type { TextInputStyle } from '../generated/discord';
 import type { ComponentType } from '../generated/discord';
 import type { ISelectMenuOption } from '../generated/discord';
@@ -13,6 +13,7 @@ import {
     ISection,
     ITextDisplay,
     IThumbnail,
+    ThumbnailSize,
     IMediaGallery,
     IFile,
     ISeparator,
@@ -27,6 +28,14 @@ import {
     SeparatorSpacingSize,
     ICheckbox,
     ICheckboxGroup,
+    IColorPicker,
+    ICollapsible,
+    ICollapsibleItem,
+    IRadioGroup,
+    IRadioGroupOption,
+    IOverflowMenu,
+    IOverflowMenuGroup,
+    IMenuActionItem,
 } from './index';
 import { encodeInteractionCustomId } from './interaction';
 import { type SelectMenuType } from '../generated/discord';
@@ -48,7 +57,31 @@ export type AnyComponent =
     | Label
     | FileUpload
     | Checkbox
-    | CheckboxGroup;
+    | CheckboxGroup
+    | RadioGroup
+    | OverflowMenu
+    | ColorPicker
+    | Collapsible;
+
+export type LabelComponent = 
+    | TextInput
+    | SelectMenu
+    | FileUpload
+    | RadioGroup
+    | CheckboxGroup
+    | Checkbox
+    | ColorPicker;
+
+export type SectionComponent = TextDisplay;
+export type SectionAccessoryComponent = Button | Thumbnail | OverflowMenu;
+
+export type CollapsibleItemComponent =
+    | ActionRow
+    | Section
+    | TextDisplay
+    | MediaGallery
+    | File
+    | Separator;
 
 export abstract class BaseComponent {
     kind: ComponentType;
@@ -384,10 +417,10 @@ export class ParagraphTextInput extends TextInput implements ITextInput {
 export class Section extends BaseComponent implements ISection {
     kind: "Section" = "Section";
 
-    components: AnyComponent[];
-    accessory: AnyComponent;
+    components: SectionComponent[];
+    accessory: SectionAccessoryComponent;
 
-    constructor(children: AnyComponent[], accessory: AnyComponent) {
+    constructor(children: SectionComponent[], accessory: SectionAccessoryComponent) {
         super("Section");
         
         this.components = children;
@@ -425,6 +458,7 @@ export class Thumbnail extends BaseComponent implements IThumbnail {
     media: UnfurledMediaItem;
     description?: string;
     spoiler?: boolean;
+    size?: ThumbnailSize;
 
     constructor(media: UnfurledMediaItem) {
         super("Thumbnail");
@@ -434,6 +468,11 @@ export class Thumbnail extends BaseComponent implements IThumbnail {
 
     setDescription(description: string) {
         this.description = description;
+        return this;
+    }
+
+    setSize(size: ThumbnailSize) {
+        this.size = size;
         return this;
     }
 
@@ -543,11 +582,11 @@ export class Label extends BaseComponent implements ILabel {
     
     label: string;
     description?: string;
-    component: AnyComponent;
+    component: LabelComponent;
 
     constructor(component: TextInput);
-    constructor(label: string, component: AnyComponent);
-    constructor(label: string | TextInput, component?: AnyComponent) {
+    constructor(label: string, component: LabelComponent);
+    constructor(label: string | TextInput, component?: LabelComponent) {
         super("Label");
 
         if (label instanceof TextInput) {
@@ -658,6 +697,199 @@ export class CheckboxGroupOption implements ICheckboxGroupOption {
 
     setDescription(description: string) {
         this.description = description;
+        return this;
+    }
+}
+
+export class RadioGroup extends BaseComponent implements IRadioGroup {
+    kind: "RadioGroup" = "RadioGroup";
+
+    customId: string;
+    required?: boolean;
+    options: RadioGroupOption[];
+
+    constructor(name: string, options: RadioGroupOption[], data?: any) {
+        super("RadioGroup");
+
+        this.customId = encodeInteractionCustomId(name, data ?? null);
+        this.options = options;
+    }
+
+    setRequired(required: boolean) {
+        this.required = required;
+        return this;
+    }
+}
+
+export class RadioGroupOption implements IRadioGroupOption {
+    default?: boolean;
+    description?: string;
+    label: string;
+    value: string;
+    
+    constructor(label: string, value: string) {
+        this.label = label;
+        this.value = value;
+    }
+
+    setDefault(isDefault: boolean) {
+        this.default = isDefault;
+        return this;
+    }
+
+    setDescription(description: string) {
+        this.description = description;
+        return this;
+    }
+}
+
+export class OverflowMenu extends BaseComponent implements IOverflowMenu {
+    kind: "OverflowMenu" = "OverflowMenu";
+    groups: OverflowMenuGroup[];
+    
+    constructor(groups: OverflowMenuGroup[]) {
+        super("OverflowMenu");
+        this.groups = groups;
+    }
+}
+
+export class OverflowMenuGroup implements IOverflowMenuGroup {
+    label?: string;
+    components: MenuActionItem[];
+
+    constructor(components: MenuActionItem[]) {
+        this.components = components;
+    }
+
+    setLabel(label: string) {
+        this.label = label;
+        return this;
+    }
+}
+
+export abstract class MenuActionItem extends BaseComponent implements IMenuActionItem {
+    kind: "MenuActionItem" = "MenuActionItem";
+
+    customId?: string;
+    disabled: boolean;
+    description?: string;
+    emoji?: ReactionType;
+    label: string;
+    style: MenuActionItemStyle;
+    url?: string;
+    
+    constructor(label: string, style: MenuActionItemStyle) {
+        super("MenuActionItem");
+
+        this.disabled = false;
+        this.label = label;
+        this.style = style;
+    }
+
+    setDescription(description: string) {
+        this.description = description;
+        return this;
+    }
+
+    setDisabled(disabled: boolean) {
+        this.disabled = disabled;
+        return this;
+    }
+
+    setEmoji(emoji: SendEmoji) {
+        if ("unicode" in emoji) {
+            this.emoji = emoji;
+        } else {
+            this.emoji = {
+                id: emoji.id,
+                name: emoji.name ?? null,
+                animated: false,
+            };
+        }
+
+        return this;
+    }
+}
+
+export class UrlMenuActionItem extends MenuActionItem implements IMenuActionItem {
+    constructor(label: string, url: string) {
+        super(label, "Link");
+        this.url = url;
+    }
+}
+
+export class CustomMenuActionItem extends MenuActionItem implements IMenuActionItem {
+    constructor(label: string, name: string, data?: any) {
+        super(label, "Default");
+
+        this.customId = encodeInteractionCustomId(name, data ?? null);
+    }
+
+    setStyle(style: MenuActionItemStyle) {
+        this.style = style;
+        return this;
+    }
+}
+
+export class ColorPicker extends BaseComponent implements IColorPicker {
+    kind: "ColorPicker" = "ColorPicker";
+    customId: string;
+    default?: number;
+    required?: boolean;
+    
+    constructor(name: string, data?: any) {
+        super("ColorPicker");
+
+        this.customId = encodeInteractionCustomId(name, data ?? null);
+    }
+
+    setDefault(color: number) {
+        this.default = color;
+        return this;
+    }
+
+    setDefaultRGB(red: number, green: number, blue: number) {
+        if (red > 0xFF || green > 0xFF || blue > 0xFF) {
+            throw new RangeError("One or more colour components are out of range. Ensure they are 255 or less.")
+        }
+        return this.setDefault((red << 16) | (green << 8) | blue);
+    }
+    
+    setRequired(required: boolean) {
+        this.required = required;
+        return this;
+    }
+}
+
+export class Collapsible extends BaseComponent implements ICollapsible {
+    kind: "Collapsible" = "Collapsible";
+
+    items: CollapsibleItem[];
+
+    constructor(items: CollapsibleItem[]) {
+        super("Collapsible");
+        this.items = items;
+    }
+}
+
+export class CollapsibleItem implements ICollapsibleItem {
+    label: string;
+    description?: string;
+    components: CollapsibleItemComponent[];
+    expanded?: boolean;
+    
+    constructor(label: string, components: CollapsibleItemComponent[]) {
+        this.label = label;
+        this.components = components;
+    }
+
+    setDescription(description: string) {
+        this.description = description;
+        return this;
+    }
+
+    setExpanded(expanded: boolean) {
+        this.expanded = expanded;
         return this;
     }
 }

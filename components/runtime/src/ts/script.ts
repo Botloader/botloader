@@ -257,6 +257,13 @@ export class Script {
     }
 
     /**
+     * Register a handler for menu action item interactions
+     */
+    onInteractionMenuActionItem<T>(name: string, cb: (interaction: ComponentInteraction, extraData: T) => any) {
+        EventSystem.onInteractionMenuActionItem(name, cb);
+    }
+
+    /**
      * Register a handler for text select menu interactions
      */
     onInteractionSelectMenu<T>(name: string, cb: (interaction: SelectMenuInteraction, extraData: T) => any) {

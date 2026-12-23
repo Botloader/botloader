@@ -106,7 +106,12 @@ export type ComponentType =
   | "Label"
   | "FileUpload"
   | "Checkbox"
-  | "CheckboxGroup";
+  | "CheckboxGroup"
+  | "RadioGroup"
+  | "OverflowMenu"
+  | "MenuActionItem"
+  | "ColorPicker"
+  | "Collapsible";
 
 export type DefaultMessageNotificationLevel = "All" | "Mentions";
 
@@ -254,6 +259,30 @@ export type ICheckboxGroupOption = {
   value: string;
 };
 
+export type ICollapsible = { id?: number; items: Array<ICollapsibleItem> };
+
+export type ICollapsibleItem = {
+  label: string;
+  description?: string;
+  components: Array<ICollapsibleItemComponent>;
+  expanded?: boolean;
+};
+
+export type ICollapsibleItemComponent =
+  | { "kind": "ActionRow" } & IActionRow
+  | { "kind": "TextDisplay" } & ITextDisplay
+  | { "kind": "Section" } & ISection
+  | { "kind": "MediaGallery" } & IMediaGallery
+  | { "kind": "Separator" } & ISeparator
+  | { "kind": "File" } & IFile;
+
+export type IColorPicker = {
+  id?: number;
+  customId: string;
+  default?: number;
+  required?: boolean;
+};
+
 export type IComponent =
   | { "kind": "ActionRow" } & IActionRow
   | { "kind": "Button" } & IButton
@@ -273,7 +302,12 @@ export type IComponent =
   | { "kind": "Label" } & ILabel
   | { "kind": "FileUpload" } & IFileUpload
   | { "kind": "Checkbox" } & ICheckbox
-  | { "kind": "CheckboxGroup" } & ICheckboxGroup;
+  | { "kind": "CheckboxGroup" } & ICheckboxGroup
+  | { "kind": "RadioGroup" } & IRadioGroup
+  | { "kind": "OverflowMenu" } & IOverflowMenu
+  | { "kind": "MenuActionItem" } & IMenuActionItem
+  | { "kind": "ColorPicker" } & IColorPicker
+  | { "kind": "Collapsible" } & ICollapsible;
 
 export type IContainer = {
   id?: number;
@@ -356,11 +390,43 @@ export type IMediaGalleryItem = {
   spoiler?: boolean;
 };
 
+export type IMenuActionItem = {
+  customId?: string;
+  disabled: boolean;
+  description?: string;
+  emoji?: ReactionType;
+  id?: number;
+  label: string;
+  style: MenuActionItemStyle;
+  url?: string;
+};
+
+export type IOverflowMenu = { id?: number; groups: Array<IOverflowMenuGroup> };
+
+export type IOverflowMenuGroup = {
+  label?: string;
+  components: Array<IMenuActionItem>;
+};
+
 export type IPermissionOverwrite = {
   allowRaw: string;
   denyRaw: string;
   kind: PermissionOverwriteType;
   id: string;
+};
+
+export type IRadioGroup = {
+  id?: number;
+  customId: string;
+  required?: boolean;
+  options: Array<IRadioGroupOption>;
+};
+
+export type IRadioGroupOption = {
+  default?: boolean;
+  description?: string;
+  label: string;
+  value: string;
 };
 
 export type ISection = {
@@ -416,6 +482,7 @@ export type IThumbnail = {
   media: IUnfurledMediaItem;
   description?: string | null;
   spoiler?: boolean;
+  size?: ThumbnailSize | null;
 };
 
 export type IUnfurledMediaItem = {
@@ -427,6 +494,8 @@ export type IUnfurledMediaItem = {
 };
 
 export type InviteTargetType = "Stream" | "EmbeddedApplication";
+
+export type MenuActionItemStyle = "Default" | "Danger" | "Link";
 
 export type MessageActivity = {
   kind: MessageActivityType;
@@ -601,6 +670,13 @@ export type ThreadMetadata = {
   invitable: boolean | null;
   locked: boolean;
 };
+
+export type ThumbnailSize =
+  | "LargeResponsive"
+  | "Large"
+  | "MediumResponsive"
+  | "Medium"
+  | "Small";
 
 export type VerificationLevel = "None" | "Low" | "Medium" | "High" | "VeryHigh";
 

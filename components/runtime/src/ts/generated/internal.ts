@@ -607,16 +607,22 @@ export type IModalInteractionActionRow = {
   components: Array<ModalInteractionComponent>;
 };
 
-export type ModalInteractionCheckbox = {
+export type IModalInteractionCheckbox = {
   id: number;
   customId: string;
   value: boolean;
 };
 
-export type ModalInteractionCheckboxGroup = {
+export type IModalInteractionCheckboxGroup = {
   id: number;
   customId: string;
   values: Array<string>;
+};
+
+export type IModalInteractionColorPicker = {
+  id: number;
+  customId: string;
+  value: number | null;
 };
 
 export type IModalInteractionFileUpload = {
@@ -628,6 +634,12 @@ export type IModalInteractionFileUpload = {
 export type IModalInteractionLabel = {
   id: number;
   component: ModalInteractionComponent;
+};
+
+export type IModalInteractionRadioGroup = {
+  id: number;
+  customId: string;
+  value: string;
 };
 
 export type IModalInteractionSelectMenu<ValueType> = {
@@ -835,8 +847,10 @@ export type ModalInteractionComponent =
   | { "kind": "TextInput" } & IModalInteractionTextInput
   | { "kind": "TextDisplay" } & IModalInteractionTextDisplay
   | { "kind": "FileUpload" } & IModalInteractionFileUpload
-  | { "kind": "Checkbox" } & ModalInteractionCheckbox
-  | { "kind": "CheckboxGroup" } & ModalInteractionCheckboxGroup;
+  | { "kind": "Checkbox" } & IModalInteractionCheckbox
+  | { "kind": "CheckboxGroup" } & IModalInteractionCheckboxGroup
+  | { "kind": "RadioGroup" } & IModalInteractionRadioGroup
+  | { "kind": "ColorPicker" } & IModalInteractionColorPicker;
 
 export type INewsThread = {
   defaultAutoArchiveDurationMinutes: number | null;

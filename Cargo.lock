@@ -8468,7 +8468,7 @@ dependencies = [
 [[package]]
 name = "twilight-cache-inmemory"
 version = "0.18.0"
-source = "git+https://github.com/jonastar/twilight.git?rev=01d69f4d28b203b45c569f7d2764e96cbd79dcbc#01d69f4d28b203b45c569f7d2764e96cbd79dcbc"
+source = "git+https://github.com/LittleEngineer/twilight.git?rev=70c1e33a5b413c2995494f8fa61140bbe8632d69#70c1e33a5b413c2995494f8fa61140bbe8632d69"
 dependencies = [
  "bitflags 2.11.1",
  "dashmap",
@@ -8479,7 +8479,7 @@ dependencies = [
 [[package]]
 name = "twilight-gateway"
 version = "0.18.0"
-source = "git+https://github.com/jonastar/twilight.git?rev=01d69f4d28b203b45c569f7d2764e96cbd79dcbc#01d69f4d28b203b45c569f7d2764e96cbd79dcbc"
+source = "git+https://github.com/LittleEngineer/twilight.git?rev=70c1e33a5b413c2995494f8fa61140bbe8632d69#70c1e33a5b413c2995494f8fa61140bbe8632d69"
 dependencies = [
  "bitflags 2.11.1",
  "fastrand 2.4.1",
@@ -8491,7 +8491,6 @@ dependencies = [
  "tokio-websockets",
  "tracing",
  "twilight-gateway-queue",
- "twilight-http",
  "twilight-model",
  "zstd-safe",
 ]
@@ -8499,7 +8498,7 @@ dependencies = [
 [[package]]
 name = "twilight-gateway-queue"
 version = "0.18.0"
-source = "git+https://github.com/jonastar/twilight.git?rev=01d69f4d28b203b45c569f7d2764e96cbd79dcbc#01d69f4d28b203b45c569f7d2764e96cbd79dcbc"
+source = "git+https://github.com/LittleEngineer/twilight.git?rev=70c1e33a5b413c2995494f8fa61140bbe8632d69#70c1e33a5b413c2995494f8fa61140bbe8632d69"
 dependencies = [
  "tokio",
  "tracing",
@@ -8508,7 +8507,7 @@ dependencies = [
 [[package]]
 name = "twilight-http"
 version = "0.18.0"
-source = "git+https://github.com/jonastar/twilight.git?rev=01d69f4d28b203b45c569f7d2764e96cbd79dcbc#01d69f4d28b203b45c569f7d2764e96cbd79dcbc"
+source = "git+https://github.com/LittleEngineer/twilight.git?rev=70c1e33a5b413c2995494f8fa61140bbe8632d69#70c1e33a5b413c2995494f8fa61140bbe8632d69"
 dependencies = [
  "brotli-decompressor",
  "fastrand 2.4.1",
@@ -8531,7 +8530,7 @@ dependencies = [
 [[package]]
 name = "twilight-http-ratelimiting"
 version = "0.18.0"
-source = "git+https://github.com/jonastar/twilight.git?rev=01d69f4d28b203b45c569f7d2764e96cbd79dcbc#01d69f4d28b203b45c569f7d2764e96cbd79dcbc"
+source = "git+https://github.com/LittleEngineer/twilight.git?rev=70c1e33a5b413c2995494f8fa61140bbe8632d69#70c1e33a5b413c2995494f8fa61140bbe8632d69"
 dependencies = [
  "hashbrown 0.16.1",
  "tokio",
@@ -8542,7 +8541,7 @@ dependencies = [
 [[package]]
 name = "twilight-model"
 version = "0.18.0"
-source = "git+https://github.com/jonastar/twilight.git?rev=01d69f4d28b203b45c569f7d2764e96cbd79dcbc#01d69f4d28b203b45c569f7d2764e96cbd79dcbc"
+source = "git+https://github.com/LittleEngineer/twilight.git?rev=70c1e33a5b413c2995494f8fa61140bbe8632d69#70c1e33a5b413c2995494f8fa61140bbe8632d69"
 dependencies = [
  "bitflags 2.11.1",
  "serde",
@@ -8554,7 +8553,7 @@ dependencies = [
 [[package]]
 name = "twilight-util"
 version = "0.18.0"
-source = "git+https://github.com/jonastar/twilight.git?rev=01d69f4d28b203b45c569f7d2764e96cbd79dcbc#01d69f4d28b203b45c569f7d2764e96cbd79dcbc"
+source = "git+https://github.com/LittleEngineer/twilight.git?rev=70c1e33a5b413c2995494f8fa61140bbe8632d69#70c1e33a5b413c2995494f8fa61140bbe8632d69"
 dependencies = [
  "twilight-model",
 ]
@@ -8562,7 +8561,7 @@ dependencies = [
 [[package]]
 name = "twilight-validate"
 version = "0.18.0"
-source = "git+https://github.com/jonastar/twilight.git?rev=01d69f4d28b203b45c569f7d2764e96cbd79dcbc#01d69f4d28b203b45c569f7d2764e96cbd79dcbc"
+source = "git+https://github.com/LittleEngineer/twilight.git?rev=70c1e33a5b413c2995494f8fa61140bbe8632d69#70c1e33a5b413c2995494f8fa61140bbe8632d69"
 dependencies = [
  "twilight-model",
 ]
