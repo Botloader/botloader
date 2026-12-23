@@ -26,7 +26,7 @@ using a `YEAR.MAJOR.MINOR` version scheme (e.g. `2026.5.1`):
    git push origin master v2026.5.1
    ```
 
-3. CircleCI builds the images with the version embedded in the binary
+3. GitHub Actions builds the images with the version embedded in the binary
    (`common::VERSION`, also shown by `backend --version`) and pushes them to
    Docker Hub tagged with the version (e.g. `botloader/backend:2026.5.1`).
 
