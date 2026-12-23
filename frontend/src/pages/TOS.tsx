@@ -1,7 +1,7 @@
 export function TosPage() {
     return <div className="terms-of-service page-wrapper">
         <h1>Terms and Conditions</h1>
-        <p>Last updated: February 14, 2022</p>
+        <p>Last updated: December 9, 2026</p>
         <p>Please read these terms and conditions carefully before using Our Service.</p>
 
         <h1>Interpretation and Definitions</h1>
@@ -119,6 +119,41 @@ export function TosPage() {
             notify the Company of any user content that you believe violates these Terms, or other inappropriate user behavior,
             by emailing contact@botloader.io.
         </p>
+
+        <h1>Scripts, plugins and Discord data</h1>
+        <p>Scripts and plugins that run on the Service (&quot;Scripts&quot;) can receive data from Discord, including message
+            content and information about server members. If You write, publish or enable a Script, You agree that:</p>
+        <ul>
+            <li>
+                <p>You and Your Scripts comply with Discord's <a href="https://discord.com/developers/docs/policies-and-agreements/developer-terms-of-service"
+                    rel="noreferrer" target="_blank">Developer Terms of Service</a> and <a
+                    href="https://discord.com/developers/docs/policies-and-agreements/developer-policy" rel="noreferrer"
+                    target="_blank">Developer Policy</a>, as well as Discord's Terms of Service and Community Guidelines.</p>
+            </li>
+            <li>
+                <p>Your Scripts only access, store and use Discord data as needed for the functionality they provide to the
+                    server they run in.</p>
+            </li>
+            <li>
+                <p>Your Scripts do not sell, license or otherwise share Discord data with third parties, use it for advertising
+                    or marketing, or use it to build profiles of users across servers.</p>
+            </li>
+            <li>
+                <p>Your Scripts do not use message content or any other Discord data to train machine learning or AI
+                    models.</p>
+            </li>
+            <li>
+                <p>Your Scripts do not send Discord data to external services except where that is needed for the
+                    functionality the Script provides and the server's administrators have chosen to enable it.</p>
+            </li>
+            <li>
+                <p>Server administrators are responsible for the Scripts they enable in their server, and for answering
+                    questions from their members about data those Scripts store.</p>
+            </li>
+        </ul>
+        <p>The Company may disable, unpublish or remove any Script, and suspend the related accounts and servers, if it
+            believes a Script breaks these Terms or Discord's terms and policies. You can report a Script that You believe
+            misuses data by emailing contact@botloader.io.</p>
 
         <h1>&quot;AS IS&quot; and &quot;AS AVAILABLE&quot; Disclaimer</h1>
         <p>The Service is provided to You &quot;AS IS&quot; and &quot;AS AVAILABLE&quot; and with all faults and defects without

@@ -50,6 +50,6 @@ pub struct JobsConfig {
     )]
     broker_api_addr: String,
 
-    #[clap(long, env = "BL_JOBS_DELETE_GUILDS_MIN_LEFT_DAYS", default_value = "7")]
+    #[clap(long, env = "BL_JOBS_DELETE_GUILDS_MIN_LEFT_DAYS", default_value = "30")]
     delete_guilds_min_left_days: u16,
 }

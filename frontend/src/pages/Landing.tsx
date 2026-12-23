@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 import { useSession } from '../modules/session/useSession';
 import { NewsItem, isErrorResponse } from 'botloader-common';
 import { NewsItemComponent } from '../components/NewsItem';
+import { SiteFooter } from '../components/SiteFooter';
 
 export function LandingPage() {
     return <>
@@ -96,6 +97,7 @@ export function LandingPage() {
         <Divider sx={{ marginTop: 1 }} />
         <Typography variant='h3' align='center'>Plugin Showcase</Typography>
         <ViewPlugins />
+        <SiteFooter />
     </>
 }
 

@@ -629,11 +629,22 @@ impl Db {
     }
 
     pub async fn delete_guild_config_data(&self, id: Id<GuildMarker>) -> ConfigStoreResult<()> {
-        sqlx::query!("DELETE FROM joined_guilds WHERE id = $1;", id.get() as i64)
-            .execute(&self.pool)
-            .await?;
+        let guild_id = id.get() as i64;
+        let mut tx = self.pool.begin().await?;
 
-        // TODO: should we delete guild scripts as well?
+        // joined_guilds is deleted last: the cleanup job finds guilds to purge through it,
+        // so if anything fails before that the guild is picked up again on the next run.
+        for query in [
+            "DELETE FROM guild_script_derived WHERE guild_id = $1;",
+            "DELETE FROM guild_scripts WHERE guild_id = $1;",
+            "DELETE FROM guild_plugin_subscriptions WHERE guild_id = $1;",
+            "DELETE FROM guild_meta_configs WHERE guild_id = $1;",
+            "DELETE FROM joined_guilds WHERE id = $1;",
+        ] {
+            sqlx::query(query).bind(guild_id).execute(&mut *tx).await?;
+        }
+
+        tx.commit().await?;
 
         Ok(())
     }
