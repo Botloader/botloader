@@ -32,6 +32,8 @@ using a `YEAR.MAJOR.MINOR` version scheme (e.g. `2026.5.1`):
 
 ## [Unreleased]
 
+## [2026.1.3] - 2026-12-23
+
 - Tweaks to homepage, TOS, privacy policy
 - Fix data cleanup
 
