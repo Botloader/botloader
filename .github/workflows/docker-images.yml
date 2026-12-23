@@ -30,8 +30,6 @@ jobs:
       - name: Set release version
         if: startsWith(github.ref, 'refs/tags/v')
         run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
-      - name: Build base image
-        run: docker build -t botloader-base .
       - name: Build backend
         # VERSION is empty on non-release builds, the binary then falls back to git describe
         run: docker build --build-arg BOTLOADER_VERSION="${VERSION:-}" -t botloader/backend -f cmd/backend/Dockerfile .

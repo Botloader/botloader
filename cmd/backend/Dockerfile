@@ -1,5 +1,16 @@
-# You need to build the base image first and tag it as botloader-base
-FROM botloader-base as builder
+FROM lukemathwalker/cargo-chef:latest-rust-1.96.1-bookworm AS chef
+WORKDIR /app
+
+FROM chef AS planner
+COPY . .
+RUN cargo chef prepare --recipe-path recipe.json
+
+FROM chef AS builder
+COPY --from=planner /app/recipe.json recipe.json
+# Build only the dependencies, so this layer stays cached until they change
+RUN cargo chef cook --release --bin backend --recipe-path recipe.json
+
+COPY . .
 # Set by CI from the release git tag, e.g. "2026.5.1"; when empty the build
 # falls back to git describe / "dev" (see components/common/build.rs)
 ARG BOTLOADER_VERSION=""
@@ -9,14 +20,9 @@ RUN cargo build --release --bin backend
 #run
 FROM debian:bookworm AS runtime
 WORKDIR /app
+RUN apt-get update && apt-get install -y ca-certificates
+
 COPY --from=builder /app/target/release/backend /usr/local/bin/backend
-
-
-RUN apt-get update
-RUN apt-get install ca-certificates -y
-
-RUN apt-get update
-RUN apt-get install ca-certificates -y
 
 ENV BL_BROKER_RPC_LISTEN_ADDR="0.0.0.0:7480"
 EXPOSE 7480
