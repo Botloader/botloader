@@ -2,8 +2,8 @@ use super::{member::Member, messages::Message, script::CommandOptionType};
 use crate::{
     discord::{
         component::{ComponentType, UnsupportedComponent},
-        message::Attachment,
     },
+    internal::messages::Attachment,
     util::NotBigI64,
 };
 use serde::Serialize;

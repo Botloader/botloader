@@ -31,7 +31,64 @@ impl From<VideoQualityMode> for twilight_model::channel::VideoQualityMode {
     }
 }
 
-#[derive(Clone, Copy, Debug, Default, Serialize, TS)]
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+#[ts(export_to = "bindings/discord/ForumLayout.ts")]
+pub enum ForumLayout {
+    GalleryView,
+    ListView,
+    NotSet,
+}
+
+impl From<twilight_model::channel::forum::ForumLayout> for ForumLayout {
+    fn from(v: twilight_model::channel::forum::ForumLayout) -> Self {
+        match v {
+            twilight_model::channel::forum::ForumLayout::GalleryView => Self::GalleryView,
+            twilight_model::channel::forum::ForumLayout::ListView => Self::ListView,
+            twilight_model::channel::forum::ForumLayout::NotSet => Self::NotSet,
+            _ => todo!(),
+        }
+    }
+}
+
+impl From<ForumLayout> for twilight_model::channel::forum::ForumLayout {
+    fn from(v: ForumLayout) -> Self {
+        match v {
+            ForumLayout::GalleryView => Self::GalleryView,
+            ForumLayout::ListView => Self::ListView,
+            ForumLayout::NotSet => Self::NotSet,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Serialize, Deserialize, TS)]
+#[ts(export)]
+#[ts(export_to = "bindings/discord/ForumSortOrder.ts")]
+pub enum ForumSortOrder {
+    CreationDate,
+    LatestActivity,
+}
+
+impl From<twilight_model::channel::forum::ForumSortOrder> for ForumSortOrder {
+    fn from(v: twilight_model::channel::forum::ForumSortOrder) -> Self {
+        match v {
+            twilight_model::channel::forum::ForumSortOrder::CreationDate => Self::CreationDate,
+            twilight_model::channel::forum::ForumSortOrder::LatestActivity => Self::LatestActivity,
+            _ => todo!(),
+        }
+    }
+}
+
+impl From<ForumSortOrder> for twilight_model::channel::forum::ForumSortOrder {
+    fn from(v: ForumSortOrder) -> Self {
+        match v {
+            ForumSortOrder::CreationDate => Self::CreationDate,
+            ForumSortOrder::LatestActivity => Self::LatestActivity,
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, Serialize, Deserialize, TS)]
 #[ts(export)]
 #[ts(export_to = "bindings/discord/ChannelFlags.ts")]
 #[serde(rename_all = "camelCase")]
@@ -60,6 +117,30 @@ impl From<twilight_model::channel::ChannelFlags> for ChannelFlags {
             channel_obfuscated: v.contains(F::CHANNEL_OBFUSCATED),
             is_spoiler_channel: v.contains(F::IS_SPOILER_CHANNEL),
         }
+    }
+}
+
+impl From<ChannelFlags> for twilight_model::channel::ChannelFlags {
+    fn from(v: ChannelFlags) -> Self {
+        let mut out = Self::empty();
+
+        if v.pinned {
+            out |= Self::PINNED;
+        }
+
+        if v.require_tag {
+            out |= Self::REQUIRE_TAG;
+        }
+
+        if v.hide_media_download_options {
+            out |= Self::HIDE_MEDIA_DOWNLOAD_OPTIONS;
+        }
+
+        if v.is_spoiler_channel {
+            out |= Self::IS_SPOILER_CHANNEL;
+        }
+
+        out
     }
 }
 

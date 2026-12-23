@@ -142,6 +142,8 @@ pub struct OpExecuteWebhook {
     pub token: String,
     pub avatar_url: Option<String>,
     pub username: Option<String>,
+    pub thread_id: Option<String>,
+    pub thread_name: Option<String>,
 
     pub fields: OpCreateMessageFields,
 }

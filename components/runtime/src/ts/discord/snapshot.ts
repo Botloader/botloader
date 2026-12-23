@@ -1,7 +1,7 @@
+import { Attachment } from "./attachment";
 import { getCurrentGuildId } from "./dapi";
 import { UserMention } from "./user";
 
-import { Attachment } from "../generated/discord";
 import { IComponent } from "../generated/discord";
 import type { Embed } from "../generated/discord";
 import type { MessageFlags } from "../generated/discord";
@@ -46,7 +46,7 @@ export class MessageSnapshotFields {
      * @internal
      */
     constructor(json: IMessageSnapshotFields) {
-        this.attachments = json.attachments;
+        this.attachments = json.attachments.map(v => new Attachment(v));
         this.components = json.components;
         this.content = json.content;
         this.editedTimestamp = json.editedTimestamp;

@@ -1,10 +1,10 @@
 import { base64Encode, encodeText } from '../core_util';
-import { Guild, Role, Embed, IComponent, AuditLogExtras, SendEmoji, IPermissionOverwrite, VideoQualityMode, AnyChannelType, PermissionOverwriteType, InviteTargetType, RoleColors } from '../generated/discord';
+import { Guild, Role, Embed, IComponent, AuditLogExtras, SendEmoji, IPermissionOverwrite, VideoQualityMode, AnyChannelType, PermissionOverwriteType, InviteTargetType, RoleColors, ForumLayout, ForumSortOrder, ChannelFlags, AttachmentFlags } from '../generated/discord';
 import * as Internal from '../generated/internal';
 import { Image } from '../image';
 import { OpWrappers } from '../op_wrappers';
-import { GuildChannel, Thread, ThreadMember, guildChannelFromInternal, threadChannelFromInternal } from './channel';
-import type { AutoArchiveMinutes } from './channel';
+import { GuildChannel, Thread, PublicThread, ThreadMember, guildChannelFromInternal, threadChannelFromInternal } from './channel';
+import type { AutoArchiveMinutes, DefaultReaction, ForumTag } from './channel';
 import { CustomEmoji } from './emoji';
 import { VoiceState } from './events';
 import { Invite } from './invite';
@@ -106,6 +106,11 @@ export interface CreateAttachment {
     id?: number,
 
     description?: string,
+
+    isSpoiler?: boolean;
+    title?: string;
+
+    flags?: AttachmentFlags;
 }
 
 export interface BaseCreateMessageFields {
@@ -150,6 +155,16 @@ export interface CreateWebhookMessageFields extends CreateMessageFields {
      * Override the default avatar of the webhook
      */
     avatar_url?: string,
+
+    /**
+     * name of thread to create
+     */
+    threadName?: string,
+
+    /**
+     * Send a message to the specified thread within a webhook’s channel
+     */
+    threadId?: string,
 }
 
 export interface InteractionCreateMessageFields extends BaseCreateMessageFields {
@@ -252,7 +267,10 @@ export function toOpMessageFields(fields: CreateMessageFields): Internal.OpCreat
 
         description: a.description ?? null,
         filename: a.filename,
+        flags: a.flags ?? null,
         id: a.id ?? nextAutoId(),
+        isSpoiler: a.isSpoiler ?? null,
+        title: a.title ?? null,
     }))
 
     return {
@@ -327,6 +345,8 @@ export interface CreateRoleFields {
     color?: number;
     colors?: RoleColors;
 
+    icon?: string | Image;
+
     /**
      * "Hoisted" roles makes members show up under the role in the members list
      */
@@ -338,6 +358,15 @@ export interface CreateRoleFields {
 }
 
 export async function createRole(args: CreateRoleFields): Promise<Role> {
+    let iconData: string | undefined = undefined;
+    if (args.icon) {
+        if (args.icon instanceof Image) {
+            iconData = args.icon.dataUri();
+        } else {
+            iconData = args.icon;
+        }
+    }
+
     return await OpWrappers.callAsyncOp({
         kind: "discord_create_role",
         arg: {
@@ -345,6 +374,7 @@ export async function createRole(args: CreateRoleFields): Promise<Role> {
             color: args.color,
             colors: args.colors,
             hoist: args.hoist,
+            icon: iconData,
             mentionable: args.mentionable,
             permissions: args.permissions ? new Permissions(args.permissions).toString() : undefined,
             unicodeEmoji: args.unicodeEmoji,
@@ -358,15 +388,35 @@ export interface EditRoleFields {
     colors?: RoleColors;
 
     /**
+     * The role's icon, as a dataUri or an Image. Setting this to null will clear the icon
+     */
+    icon?: string | Image | null;
+
+    /**
      * "Hoisted" roles makes members show up under the role in the members list
      */
     hoist?: boolean;
     mentionable?: boolean;
     permissions?: PermissionResolvable;
-    unicodeEmoji?: string;
+    /**
+     * The role's unicode emoji as a standard emoji. Setting this to null will clear the role's unicode emoji
+     */
+    unicodeEmoji?: string | null;
 }
 
 export async function editRole(roleId: string, args: EditRoleFields): Promise<Role> {
+    let iconData: string | undefined | null = undefined;
+    if (typeof args.icon !== "undefined") {
+        if (args.icon === null) {
+            iconData = null;
+        }
+        else if (args.icon instanceof Image) {
+            iconData = args.icon.dataUri();
+        } else {
+            iconData = args.icon;
+        }
+    }
+
     return await OpWrappers.callAsyncOp({
         kind: "discord_update_role",
         arg: {
@@ -374,6 +424,7 @@ export async function editRole(roleId: string, args: EditRoleFields): Promise<Ro
             name: args.name,
             color: args.color,
             colors: args.colors,
+            icon: iconData,
             hoist: args.hoist,
             mentionable: args.mentionable,
             permissions: args.permissions ? new Permissions(args.permissions).toString() : undefined,
@@ -415,7 +466,11 @@ export async function getChannels(): Promise<GuildChannel[]> {
 export interface ICreateChannel {
     name: string;
     kind?: AnyChannelType;
+    availableTags?: ForumTag[];
     bitrate?: number;
+    defaultForumLayout?: ForumLayout;
+    defaultReactionEmoji?: DefaultReaction;
+    defaultSortOrder?: ForumSortOrder;
     nsfw?: boolean;
     parentId?: string;
 
@@ -443,7 +498,12 @@ export async function createChannel(fields: ICreateChannel): Promise<GuildChanne
  * All fields are optional, fields you don't set will not be changed.
  */
 export interface IEditChannel {
+    availableTags?: ForumTag[];
     bitrate?: number;
+    defaultForumLayout?: ForumLayout;
+    defaultReactionEmoji?: DefaultReaction | null;
+    defaultSortOrder?: ForumSortOrder | null;
+    flags?: ChannelFlags;
     name?: string;
     nsfw?: boolean;
     parentId?: string | null;
@@ -981,7 +1041,7 @@ export interface ICreateForumThread {
     message: CreateMessageFields;
 }
 
-export async function createForumThread(create: ICreateForumThread): Promise<{ thread: Thread; message: Message; }> {
+export async function createForumThread(create: ICreateForumThread): Promise<{ thread: PublicThread; message: Message; }> {
     const opArg = {
         ...create,
         message: toOpMessageFields(create.message),
@@ -993,7 +1053,7 @@ export async function createForumThread(create: ICreateForumThread): Promise<{ t
     })
 
     return {
-        thread: threadChannelFromInternal(thread.channel),
+        thread: threadChannelFromInternal(thread.channel) as PublicThread,
         message: new Message(thread.message)
     }
 }
@@ -1003,6 +1063,8 @@ export interface IEditThread {
      * The id of the thread to edit
      */
     channelId: string;
+
+    flags?: ChannelFlags | null;
 
     tagIds?: string[];
 
@@ -1312,6 +1374,8 @@ export async function executeWebhook(id: string, token: string, fields: CreateWe
             token: token,
             avatar_url: fields.avatar_url ?? null,
             username: fields.username ?? null,
+            thread_id: fields.threadId ?? null,
+            thread_name: fields.threadName ?? null,
             fields: toOpMessageFields(fields),
         }
     })

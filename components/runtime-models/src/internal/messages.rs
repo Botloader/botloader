@@ -4,7 +4,7 @@ use crate::{
         embed::Embed,
         member::PartialMember,
         message::{
-            Attachment, ChannelMention, MessageActivity, MessageApplication, MessageFlags,
+            AttachmentFlags, ChannelMention, MessageActivity, MessageApplication, MessageFlags,
             MessageReaction, MessageReference, MessageType
         },
     },
@@ -122,10 +122,10 @@ pub fn convert_attachments(
                 file: decoded,
                 filename: v.filename,
                 id: v.id.0,
-                title: None,
+                title: v.title,
                 duration_secs: None,
                 waveform: None,
-                is_spoiler: None,
+                is_spoiler: v.is_spoiler,
             })
         })
         .collect::<Result<Vec<_>, _>>()?)
@@ -139,12 +139,48 @@ pub struct OpCreateMessageAttachment {
     pub description: Option<String>,
     pub data_b64: String,
     pub filename: String,
+    pub flags: Option<AttachmentFlags>,
     pub id: NotBigU64,
+    pub title: Option<String>,
+    pub is_spoiler: Option<bool>,
 }
 
 impl OpCreateMessageAttachment {
     pub fn decode_data(&self) -> Result<Vec<u8>, base64_simd::Error> {
         base64_simd::forgiving_decode_to_vec(self.data_b64.as_bytes())
+    }
+}
+
+#[derive(Clone, Debug, Serialize, TS)]
+#[ts(export)]
+#[ts(export, rename = "IAttachment")]
+#[serde(rename_all = "camelCase")]
+#[ts(export_to = "bindings/internal/IAttachment.ts")]
+pub struct Attachment {
+    pub content_type: Option<String>,
+    pub filename: String,
+    pub flags: Option<AttachmentFlags>,
+    pub height: Option<i32>,
+    pub id: String,
+    pub proxy_url: String,
+    pub size: NotBigU64,
+    pub url: String,
+    pub width: Option<i32>,
+}
+
+impl From<twilight_model::channel::Attachment> for Attachment {
+    fn from(v: twilight_model::channel::Attachment) -> Self {
+        Self {
+            content_type: v.content_type,
+            filename: v.filename,
+            flags: v.flags.map(Into::into),
+            height: v.height.map(|v| v as i32),
+            id: v.id.to_string(),
+            proxy_url: v.proxy_url,
+            size: NotBigU64(v.size),
+            url: v.url,
+            width: v.width.map(|v| v as i32),
+        }
     }
 }
 
